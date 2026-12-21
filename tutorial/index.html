@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Tutorial Web SPJ Perjalanan Dinas</title>
+<meta name="claude:search" content="Video tutorial interaktif berbahasa Indonesia untuk aplikasi web SPJ Perjalanan Dinas. Penonton memutar narasi bab demi bab, mencoba mengklik tombol yang benar pada gambar layar aplikasi, dan menjawab kuis singkat di akhir setiap bab. Tampilan pemutar video dengan daftar bab di samping, teks terjemahan, dan sorotan pada layar.">
+<style>
+:root{--teal:#00505f;--teal2:#0e6b77;--amber:#f59e0b;--gold:#f3c64b;--ink:#12343a;--line:#d7e3e5;--bg:#eef4f5}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header.app{background:var(--teal);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:12px}
+header.app h1{font-size:18px;margin:0;font-weight:700}
+header.app .sub{font-size:13px;color:#cfe7ea}
+header.app .grow{flex:1}
+.score{font-size:13px;background:#ffffff1f;border-radius:999px;padding:5px 12px}
+main{display:grid;grid-template-columns:300px 1fr;gap:18px;padding:18px;max-width:1500px;margin:0 auto}
+aside{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;max-height:calc(100vh - 110px);overflow:auto;position:sticky;top:12px}
+aside h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#5b7a80;margin:8px 8px 10px}
+.bab{margin-bottom:4px}
+.bab>button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;width:100%;padding:9px 8px;border-radius:9px;font-weight:700;font-size:14.5px;box-sizing:border-box}
+.bab>button:hover{background:#f1f7f8}
+.bab .no{width:24px;height:24px;border-radius:50%;background:#e4eff1;color:var(--teal);display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.bab.on>button .no{background:var(--teal);color:#fff}
+.bab .ok{margin-left:auto;font-size:12px;color:#15803d}
+.bab ul{list-style:none;margin:0 0 6px 34px;padding:0;display:none}
+.bab.on ul{display:block}
+.bab li{font-size:13.5px;padding:5px 8px;border-radius:7px;cursor:pointer;color:#3d5a60}
+.bab li:hover{background:#f1f7f8}
+.bab li.cur{background:#fff5db;color:#7a5200;font-weight:600}
+.bab li.done:before{content:"✓ ";color:#15803d}
+.player{min-width:0}
+.stagewrap{position:relative;width:100%;aspect-ratio:16/9;background:#012a31;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px #00363f33}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#012a31}
+#cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;will-change:transform}
+#cam img{position:absolute;left:0;top:0;width:1920px;height:1080px;display:block}
+#hl{position:absolute;border-radius:10px;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,20,25,.38);border-style:solid;border-color:var(--amber)}
+#hl.pulse{animation:pl 1.2s ease-in-out infinite}
+@keyframes pl{50%{border-color:#fde68a}}
+#cur{position:absolute;left:0;top:0;width:44px;height:44px;pointer-events:none;filter:drop-shadow(0 3px 4px #0006)}
+#rip{position:absolute;border-radius:50%;border:5px solid var(--amber);pointer-events:none}
+#subs{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);max-width:1500px;text-align:center;pointer-events:none}
+#subs span{display:inline;background:rgba(0,25,30,.82);color:#fff;font-size:40px;line-height:1.5;padding:6px 18px;border-radius:10px;box-decoration-break:clone;-webkit-box-decoration-break:clone;font-weight:500}
+#lt{position:absolute;left:70px;bottom:150px;background:#fff;border-left:12px solid var(--gold);border-radius:12px;padding:18px 30px;box-shadow:0 12px 30px #0005;pointer-events:none}
+#lt small{display:block;font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:#8a6a00;font-weight:700}
+#lt b{font-size:46px;color:var(--teal)}
+#lbl{position:absolute;right:30px;top:24px;background:rgba(0,54,64,.88);color:#fff;font-size:24px;padding:8px 18px;border-radius:999px;pointer-events:none}
+#ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,30,36,.55);z-index:5}
+#ov.show{display:flex}
+.panel{background:#fff;border-radius:16px;padding:26px 28px;max-width:640px;width:calc(100% - 40px);box-shadow:0 20px 50px #0007}
+.panel h3{margin:0 0 6px;color:var(--teal);font-size:22px}
+.panel .k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8a6a00;font-weight:700}
+.panel p{font-size:16px;line-height:1.5}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#f8fbfb;border-radius:10px;padding:12px 14px;margin:8px 0;font-size:15.5px;cursor:pointer;color:var(--ink)}
+.opt:hover{border-color:var(--teal2)}
+.opt.benar{background:#e7f7ec;border-color:#15803d}
+.opt.salah{background:#fdecec;border-color:#dc2626}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:15px;font-weight:600;cursor:pointer}
+.btn.sec{background:#e4eff1;color:var(--teal)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#hot{position:absolute;z-index:4;border-radius:10px;cursor:pointer;display:none;border:3px dashed var(--amber);animation:pl 1s infinite}
+#tip{position:absolute;z-index:4;display:none;background:#fff;color:var(--ink);border-radius:12px;padding:10px 14px;font-size:15px;box-shadow:0 10px 24px #0006;max-width:330px}
+#tip b{color:var(--teal)}
+#tip .row{margin-top:8px}
+#tip.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:6;background:rgba(0,30,36,.35);cursor:pointer}
+#start div{width:110px;height:110px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px #0006}
+#start svg{margin-left:8px}
+.ctrl{display:flex;align-items:center;gap:8px;margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;flex-wrap:wrap}
+.ctrl button,.ctrl select{border:0;background:#eef5f6;color:var(--teal);border-radius:8px;padding:8px 11px;font-size:14px;cursor:pointer;font-weight:600}
+.ctrl button:hover{background:#e0eef0}
+.ctrl .t{font-size:13px;color:#5b7a80;font-variant-numeric:tabular-nums;min-width:98px}
+.ctrl label{font-size:13.5px;display:flex;gap:5px;align-items:center;color:#3d5a60;cursor:pointer}
+.bar{position:relative;flex:1 1 100%;height:16px;cursor:pointer;order:-1;margin:2px 2px 4px}
+.bar .tr{position:absolute;left:0;right:0;top:6px;height:5px;background:#dbe8ea;border-radius:3px}
+.bar .fi{position:absolute;left:0;top:6px;height:5px;background:var(--teal2);border-radius:3px}
+.bar .tick{position:absolute;top:3px;width:2px;height:11px;background:#9fbcc1}
+.bar .kn{position:absolute;top:2px;width:13px;height:13px;border-radius:50%;background:var(--teal);margin-left:-6px}
+.bar .tt{position:absolute;bottom:20px;background:var(--ink);color:#fff;font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;transform:translateX(-50%);display:none}
+.bar:hover .tt{display:block}
+.note{font-size:13px;color:#5b7a80;margin:10px 4px}
+.transkrip{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:12px;font-size:15px;line-height:1.6}
+.transkrip b{color:var(--teal)}
+@media (max-width:900px){main{grid-template-columns:1fr;padding:10px}aside{position:static;max-height:none;order:2}#subs span{font-size:46px}}
+body.semat header.app{display:none}
+body.rekam header,body.rekam aside,body.rekam .ctrl,body.rekam .note,body.rekam .transkrip,body.rekam #start{display:none!important}
+body.rekam main{display:block;padding:0;max-width:none}
+body.rekam .stagewrap{width:1920px;height:1080px;border-radius:0;box-shadow:none}
+</style>
+</head>
+<body>
+<header class="app">
+ <div><h1>Video Tutorial Web SPJ Perjalanan Dinas</h1><div class="sub">Tujuan web dan panduan penggunaan dari A sampai Z · data pada layar adalah contoh</div></div>
+ <span class="grow"></span><span class="score" id="score"></span>
+</header>
+<main>
+ <aside><h2>Daftar bab</h2><div id="toc"></div></aside>
+ <section class="player">
+  <div class="stagewrap" id="wrap">
+   <div id="stage">
+    <div id="cam"><img id="img" alt=""><div id="hl"></div></div>
+    <svg id="cur" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L16 20l-3 1.4-3.4-7.3L4 18z" fill="#fff" stroke="#12343a" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    <div id="rip"></div>
+    <div id="lbl"></div>
+    <div id="lt"><small></small><b></b></div>
+    <div id="subs"><span></span></div>
+   </div>
+   <div id="hot" title="Klik di sini"></div>
+   <div id="tip"></div>
+   <div id="ov"><div class="panel" id="panel"></div></div>
+   <div id="start" onclick="mulai()"><div><svg width="46" height="46" viewBox="0 0 24 24"><path d="M5 3l15 9-15 9z" fill="#00363f"/></svg></div></div>
+  </div>
+  <div class="ctrl">
+   <div class="bar" id="bar"><div class="tr"></div><div class="fi" id="fi"></div><div class="kn" id="kn"></div><div class="tt" id="tt"></div></div>
+   <button id="bPlay" onclick="toggle()" title="Putar / jeda (spasi)">▶ Putar</button>
+   <button onclick="geser(-1)" title="Adegan sebelumnya (←)">⏮</button>
+   <button onclick="geser(1)" title="Adegan berikutnya (→)">⏭</button>
+   <span class="t" id="tm">0:00 / 0:00</span>
+   <select id="spd" onchange="setRate(+this.value)" title="Kecepatan"><option value="1">1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="0.85">0,85×</option></select>
+   <label><input type="checkbox" id="cc" checked onchange="R()"> Teks</label>
+   <label><input type="checkbox" id="lat" checked> Latihan klik</label>
+   <label><input type="checkbox" id="kuis" checked> Kuis per bab</label>
+   <button onclick="layarPenuh()" title="Layar penuh">⛶</button>
+  </div>
+  <p class="note">Latihan klik: di beberapa adegan video berhenti dan meminta Anda mengklik tombol yang benar, seperti di aplikasi aslinya. Kuis singkat muncul di akhir setiap bab. Keduanya bisa dimatikan dari kotak centang di atas. Tombol keyboard: spasi untuk jeda, panah kiri dan kanan untuk pindah adegan. <a href="tutorial-spj-perjadin-720p.mp4" target="_blank" rel="noopener">Unduh versi MP4 (24 MB)</a>.</p>
+  <div class="transkrip" id="trans"></div>
+ </section>
+</main>
+<script>
+const TL={"bab": [{"judul": "Pengenalan", "kuis": null, "first": 0}, {"judul": "Masuk dan akun", "kuis": {"q": "Akun baru yang mendaftar sendiri bisa dipakai kapan?", "o": ["Langsung setelah klik Kirim pendaftaran", "Setelah disetujui Super Admin", "Setelah 24 jam"], "a": 1, "p": "Pendaftaran mandiri harus disetujui Super Admin di menu Akun."}, "first": 4}, {"judul": "Tugas saya", "kuis": {"q": "Apa arti tanda merah di menu Tugas saya?", "o": ["Ada perjalanan yang lewat batas pertanggungjawaban", "Ada pesan baru dari admin", "Server sedang gangguan"], "a": 0, "p": "Angka merah menghitung perjalanan yang sudah lewat batas, bawaannya lima hari setelah kembali."}, "first": 8}, {"judul": "Daftar pelaksana", "kuis": {"q": "Di mana biaya tiket dan hotel diisi?", "o": ["Di formulir Daftar pelaksana", "Di menu Input realisasi setelah pulang", "Di menu Kuitansi"], "a": 1, "p": "Daftar hanya berisi identitas, rute, tanggal, dan MAK. Biaya diisi di Input realisasi."}, "first": 9}, {"judul": "Administrasi awal", "kuis": {"q": "Kapan nomor Nota Dinas diisi di aplikasi?", "o": ["Sebelum dicetak", "Setelah Nota Dinas ditandatangani dan diberi nomor", "Tidak perlu diisi"], "a": 1, "p": "Cetak dulu dengan nomor kosong, mintakan tanda tangan, lalu isi nomor dan tanggalnya."}, "first": 14}, {"judul": "Realisasi setelah pulang", "kuis": {"q": "Apa yang terjadi bila tarif sewa kendaraan melebihi SBM?", "o": ["Diterima apa adanya", "Otomatis diturunkan ke batas SBM", "Data tidak bisa disimpan"], "a": 1, "p": "Taksi dan sewa yang melebihi SBM otomatis diturunkan ke batas SBM provinsi tujuan."}, "first": 19}, {"judul": "Dokumen pembayaran", "kuis": {"q": "Nominatif otomatis dipecah bila jumlahnya lebih dari berapa?", "o": ["Rp 10 juta", "Rp 30 juta (bisa diubah di Pengaturan)", "Tidak pernah dipecah"], "a": 1, "p": "Bawaannya Rp 30 juta per nominatif, dan batasnya bisa diubah Super Admin."}, "first": 24}, {"judul": "Rekap realisasi", "kuis": {"q": "Rekap realisasi per MAK menampilkan apa saja?", "o": ["Jumlah realisasi beserta pagu dan sisanya", "Daftar akun pengguna", "Nomor SPBY saja"], "a": 0, "p": "Rekap per MAK menampilkan jumlah realisasi, pagu, dan sisa anggaran, dan bisa diekspor ke Excel."}, "first": 30}, {"judul": "Penutup", "kuis": null, "first": 31}], "scenes": [{"i": 0, "bab": 0, "img": "card-intro", "judul": "Selamat datang", "dur": 18.312, "audio": "s00.mp3", "ev": [], "subs": [{"a": 0.8, "b": 4.514, "x": "Selamat datang di panduan web SPJ Perjalanan Dinas,"}, {"a": 4.514, "b": 9.296, "x": "Asisten Deputi Peningkatan Kapasitas SDM dan Talenta."}, {"a": 9.296, "b": 13.334, "x": "Dalam video ini kita akan melihat untuk apa web ini dibuat,"}, {"a": 13.334, "b": 17.212, "x": "lalu cara memakainya dari awal sampai akhir."}], "rects": [], "coba": null, "t0": 0}, {"i": 1, "bab": 0, "img": "card-masalah", "judul": "Masalah yang ingin diselesaikan", "dur": 31.824, "audio": "s01.mp3", "ev": [{"t": 4.731, "k": 0, "c": false}, {"t": 14.214, "k": 1, "c": false}], "subs": [{"a": 0.8, "b": 4.981, "x": "Satu perjalanan dinas membutuhkan banyak berkas."}, {"a": 4.981, "b": 9.031, "x": "Ada nota dinas, surat tugas, SPPD,"}, {"a": 9.031, "b": 14.464, "x": "kuitansi, daftar nominatif, dan surat perintah bayar."}, {"a": 14.464, "b": 18.514, "x": "Selama ini, data yang sama, seperti nama,"}, {"a": 18.514, "b": 24.909, "x": "NIP, tujuan, dan tanggal, sering diketik ulang di setiap berkas."}, {"a": 24.909, "b": 30.724, "x": "Akibatnya pekerjaan berulang, dan angka antar berkas bisa tidak sama."}], "rects": [{"s": "k0", "x": 0.0625, "y": 0.36944444444444446, "w": 0.78125, "h": 0.11388888888888889}, {"s": "k1", "x": 0.0625, "y": 0.5305555555555556, "w": 0.78125, "h": 0.15555555555555556}], "coba": null, "t0": 18.312}, {"i": 2, "bab": 0, "img": "card-tujuan", "judul": "Tujuan web ini", "dur": 32.592, "audio": "s02.mp3", "ev": [{"t": 3.158, "k": 0, "c": false}, {"t": 5.861, "k": 1, "c": false}, {"t": 10.404, "k": 2, "c": false}, {"t": 17.207, "k": 3, "c": false}], "subs": [{"a": 0.8, "b": 3.408, "x": "Web ini dibuat dengan satu prinsip:"}, {"a": 3.408, "b": 6.111, "x": "data cukup diisi sekali."}, {"a": 6.111, "b": 10.654, "x": "Semua dokumen disusun otomatis dari data yang sama."}, {"a": 10.654, "b": 13.803, "x": "Biaya dicek terhadap Standar Biaya Masukan,"}, {"a": 13.803, "b": 17.457, "x": "sehingga kelebihan bayar lebih mudah dicegah."}, {"a": 17.457, "b": 20.822, "x": "Dan semua data tersimpan di satu tempat bersama,"}, {"a": 20.822, "b": 23.923, "x": "sehingga mudah dipantau dan direkap."}, {"a": 23.923, "b": 27.216, "x": "Web ini tidak menggantikan pemeriksaan oleh pejabat,"}, {"a": 27.216, "b": 31.492, "x": "tetapi membantu mengurangi pengetikan ulang dan salah ketik."}], "rects": [{"s": "k0", "x": 0.0625, "y": 0.3638888888888889, "w": 0.4296875, "h": 0.24717881944444445}, {"s": "k1", "x": 0.5078125, "y": 0.3638888888888889, "w": 0.4296875, "h": 0.24717881944444445}, {"s": "k2", "x": 0.0625, "y": 0.6388454861111111, "w": 0.4296875, "h": 0.24717881944444445}, {"s": "k3", "x": 0.5078125, "y": 0.6388454861111111, "w": 0.4296875, "h": 0.24717881944444445}], "coba": null, "t0": 50.136}, {"i": 3, "bab": 0, "img": "card-alur", "judul": "Alur kerja", "dur": 27.888, "audio": "s03.mp3", "ev": [{"t": 4.358, "k": 0, "c": false}, {"t": 12.808, "k": 1, "c": false}, {"t": 19.01, "k": 2, "c": false}], "subs": [{"a": 0.8, "b": 4.608, "x": "Alurnya mengikuti proses perjalanan dinas."}, {"a": 4.608, "b": 9.692, "x": "Sebelum berangkat, isi Daftar pelaksana, lalu buat Nota Dinas,"}, {"a": 9.692, "b": 13.058, "x": "Surat Tugas, dan SPPD."}, {"a": 13.058, "b": 19.26, "x": "Setelah pulang, isi biaya yang benar-benar dikeluarkan di menu Input realisasi."}, {"a": 19.26, "b": 26.788, "x": "Dari situ, kuitansi, nominatif, SPBY, dan rekap tersusun sendiri."}], "rects": [{"s": "k0", "x": 0.0625, "y": 0.37222222222222223, "w": 0.28228759765625, "h": 0.3324652777777778}, {"s": "k1", "x": 0.35885009765625, "y": 0.37222222222222223, "w": 0.2822998046875, "h": 0.3324652777777778}, {"s": "k2", "x": 0.65521240234375, "y": 0.37222222222222223, "w": 0.28228759765625, "h": 0.3324652777777778}], "coba": null, "t0": 82.728}, {"i": 4, "bab": 1, "img": "login", "judul": "Masuk", "dur": 14.64, "audio": "s04.mp3", "ev": [{"t": 3.745, "k": 0, "c": false}, {"t": 5.212, "k": 1, "c": false}, {"t": 6.413, "k": 2, "c": true}, {"t": 8.673, "k": -1, "c": false}], "subs": [{"a": 0.8, "b": 3.995, "x": "Buka link web yang dibagikan admin."}, {"a": 3.995, "b": 8.923, "x": "Isi username, lalu password, kemudian klik Masuk."}, {"a": 8.923, "b": 13.54, "x": "Salah password lima kali membuat akun dikunci sepuluh menit."}], "rects": [{"s": "#lgU", "x": 0.725, "y": 0.4188, "w": 0.2266, "h": 0.0528}, {"s": "#lgP", "x": 0.725, "y": 0.5174, "w": 0.2266, "h": 0.0528}, {"s": "#lgB", "x": 0.725, "y": 0.616, "w": 0.2266, "h": 0.0542}, {"s": "a[onclick^=\"bukaDaftar\"]", "x": 0.8557, "y": 0.7063, "w": 0.0615, "h": 0.0222}, {"s": "a[onclick^=\"bukaReset\"]", "x": 0.8759, "y": 0.5785, "w": 0.0756, "h": 0.0208}], "coba": {"k": 2, "hint": "Klik tombol Masuk"}, "t0": 110.616}, {"i": 5, "bab": 1, "img": "login", "judul": "Daftar dan lupa password", "dur": 14.016, "audio": "s05.mp3", "ev": [{"t": 0.55, "k": 3, "c": false}, {"t": 4.971, "k": 4, "c": false}], "subs": [{"a": 0.8, "b": 2.829, "x": "Belum punya akun?"}, {"a": 2.829, "b": 5.221, "x": "Klik Daftar di sini."}, {"a": 5.221, "b": 7.0, "x": "Lupa password?"}, {"a": 7.0, "b": 11.555, "x": "Klik Lupa password, dan kode enam angka akan dikirim ke email akun"}, {"a": 11.555, "b": 12.916, "x": "Anda."}], "rects": [{"s": "#lgU", "x": 0.725, "y": 0.4188, "w": 0.2266, "h": 0.0528}, {"s": "#lgP", "x": 0.725, "y": 0.5174, "w": 0.2266, "h": 0.0528}, {"s": "#lgB", "x": 0.725, "y": 0.616, "w": 0.2266, "h": 0.0542}, {"s": "a[onclick^=\"bukaDaftar\"]", "x": 0.8557, "y": 0.7063, "w": 0.0615, "h": 0.0222}, {"s": "a[onclick^=\"bukaReset\"]", "x": 0.8759, "y": 0.5785, "w": 0.0756, "h": 0.0208}], "coba": null, "t0": 125.256}, {"i": 6, "bab": 1, "img": "daftar-akun", "judul": "Formulir pendaftaran", "dur": 17.52, "audio": "s06.mp3", "ev": [{"t": 2.485, "k": 0, "c": false}], "subs": [{"a": 0.8, "b": 4.971, "x": "Di formulir pendaftaran, isi username, email,"}, {"a": 4.971, "b": 9.117, "x": "password, dan data pegawai, termasuk unit kerja,"}, {"a": 9.117, "b": 11.88, "x": "bank, dan nomor rekening."}, {"a": 11.88, "b": 16.42, "x": "Akun baru bisa dipakai setelah disetujui Super Admin."}], "rects": [{"s": "#lgDaftar", "x": 0.5375, "y": 0.0222, "w": 0.4375, "h": 0.9556}], "coba": null, "t0": 139.272}, {"i": 7, "bab": 1, "img": "home", "judul": "Mengenal tampilan", "dur": 25.104, "audio": "s07.mp3", "ev": [{"t": 1.824, "k": 0, "c": false}, {"t": 4.825, "k": 1, "c": false}, {"t": 7.832, "k": 2, "c": false}, {"t": 11.69, "k": 3, "c": false}, {"t": 14.827, "k": 4, "c": false}, {"t": 19.681, "k": 5, "c": false}], "subs": [{"a": 0.8, "b": 5.075, "x": "Setelah masuk, semua menu ada di sisi kiri."}, {"a": 5.075, "b": 8.082, "x": "Paling atas ada Tugas saya."}, {"a": 8.082, "b": 11.94, "x": "Menu nomor satu sampai empat untuk administrasi awal,"}, {"a": 11.94, "b": 15.077, "x": "nomor lima sampai sepuluh untuk realisasi,"}, {"a": 15.077, "b": 19.931, "x": "dan di bawahnya Panduan, Tentang, dan Ubah password."}, {"a": 19.931, "b": 24.004, "x": "Klik Kecilkan menu bila ingin halaman lebih lega."}], "rects": [{"s": "#tabs", "x": 0, "y": 0.0944, "w": 0.1609, "h": 0.9056}, {"s": "#tabs [data-t=tugas]", "x": 0.0063, "y": 0.1722, "w": 0.1477, "h": 0.0556}, {"s": "#tabs [data-t=daftar]", "x": 0.0063, "y": 0.2667, "w": 0.1477, "h": 0.0556}, {"s": "#tabs [data-t=real]", "x": 0.0063, "y": 0.5361, "w": 0.1477, "h": 0.0556}, {"s": "#tabs [data-t=panduan]", "x": 0.0063, "y": 0.8986, "w": 0.1477, "h": 0.0556}, {"s": "button.ciut", "x": 0.0063, "y": 0.1083, "w": 0.1477, "h": 0.0556}], "coba": {"k": 2, "hint": "Klik menu Daftar"}, "t0": 156.792}, {"i": 8, "bab": 2, "img": "tugas", "judul": "Tugas saya", "dur": 26.232, "audio": "s08.mp3", "ev": [{"t": 6.113, "k": 0, "c": false}, {"t": 13.745, "k": 1, "c": false}, {"t": 21.089, "k": 2, "c": true}], "subs": [{"a": 0.8, "b": 6.363, "x": "Menu Tugas saya mengumpulkan perjalanan dinas Anda yang masih perlu dilengkapi."}, {"a": 6.363, "b": 10.654, "x": "Misalnya realisasi yang belum selesai, berkas yang belum masuk,"}, {"a": 10.654, "b": 13.995, "x": "atau nomor nota dinas yang belum diisi."}, {"a": 13.995, "b": 19.344, "x": "Yang sudah lewat batas pertanggungjawaban, bawaannya lima hari setelah kembali,"}, {"a": 19.344, "b": 21.339, "x": "ditandai merah."}, {"a": 21.339, "b": 25.132, "x": "Klik Buka untuk langsung ke tempat melengkapinya."}], "rects": [{"s": "#tugasBox", "x": 0.1781, "y": 0.2417, "w": 0.8047, "h": 0.6069}, {"s": "#tugasBox tr:nth-child(2)", "x": 0.193, "y": 0.3444, "w": 0.775, "h": 0.0694}, {"s": "#tugasBox button", "x": 0.8911, "y": 0.3556, "w": 0.0466, "h": 0.0458}], "coba": {"k": 2, "hint": "Klik Buka"}, "t0": 181.896}, {"i": 9, "bab": 3, "img": "daftar", "judul": "Menu Daftar", "dur": 24.12, "audio": "s09.mp3", "ev": [{"t": 4.995, "k": 0, "c": true}, {"t": 8.517, "k": 1, "c": false}, {"t": 15.248, "k": 3, "c": false}], "subs": [{"a": 0.8, "b": 5.245, "x": "Menu Daftar adalah sumber data untuk semua dokumen."}, {"a": 5.245, "b": 8.767, "x": "Klik Tambah pelaksana untuk menambah orang."}, {"a": 8.767, "b": 13.01, "x": "Kotak Ringkasan menampilkan jumlah perjalanan, total biaya,"}, {"a": 13.01, "b": 15.498, "x": "dan sisa anggaran per MAK."}, {"a": 15.498, "b": 19.236, "x": "Untuk banyak orang sekaligus, unduh format impor,"}, {"a": 19.236, "b": 23.02, "x": "isi di Excel, lalu klik Impor Data."}], "rects": [{"s": "button[onclick=\"openForm()\"]", "x": 0.193, "y": 0.1462, "w": 0.1173, "h": 0.0458}, {"s": "#dRingkas", "x": 0.193, "y": 0.3578, "w": 0.775, "h": 0.3972}, {"s": ".stw", "x": 0.6755, "y": 0.9328, "w": 0.1302, "h": 0.0672}, {"s": "button[onclick=\"unduhFormat()\"]", "x": 0.4168, "y": 0.1462, "w": 0.1245, "h": 0.0458}, {"s": "#qOleh", "x": 0.4023, "y": 0.8244, "w": 0.0883, "h": 0.0472}, {"s": "#tDaftar tr:nth-child(2)", "x": 0.193, "y": 0.9328, "w": 0.775, "h": 0.0672}], "coba": {"k": 0, "hint": "Klik Tambah pelaksana"}, "t0": 208.128}, {"i": 10, "bab": 3, "img": "daftar-tabel", "judul": "Status SPJ", "dur": 22.8, "audio": "s10.mp3", "ev": [{"t": 0.55, "k": 0, "c": false}, {"t": 11.462, "k": 2, "c": false}, {"t": 17.159, "k": 3, "c": false}], "subs": [{"a": 0.8, "b": 5.353, "x": "Kolom Status SPJ menunjukkan kelengkapan tiap orang."}, {"a": 5.353, "b": 9.103, "x": "Hijau berarti lengkap, kuning perlu diperhatikan,"}, {"a": 9.103, "b": 11.712, "x": "merah harus diperbaiki."}, {"a": 11.712, "b": 14.632, "x": "Ikon biru membuka kuitansi orang itu,"}, {"a": 14.632, "b": 17.409, "x": "dan ikon merah menghapusnya."}, {"a": 17.409, "b": 21.7, "x": "Centang kolom Berkas bila berkas fisiknya sudah masuk."}], "rects": [{"s": ".stw", "x": 0.6755, "y": 0.4342, "w": 0.1302, "h": 0.1069}, {"s": "#tDaftar tr:nth-child(2) .stw", "x": 0.6755, "y": 0.4342, "w": 0.1302, "h": 0.1069}, {"s": "#tDaftar button.ikon", "x": 0.9078, "y": 0.4619, "w": 0.0266, "h": 0.05}, {"s": "#tDaftar input[type=checkbox]", "x": 0.8159, "y": 0.4751, "w": 0.0125, "h": 0.0222}], "coba": null, "t0": 232.248}, {"i": 11, "bab": 3, "img": "form", "judul": "Mengisi formulir", "dur": 28.392, "audio": "s11.mp3", "ev": [{"t": 2.365, "k": 0, "c": false}, {"t": 11.966, "k": 1, "c": false}, {"t": 21.882, "k": 2, "c": false}], "subs": [{"a": 0.8, "b": 5.87, "x": "Di formulir pelaksana, pilih nama dari daftar pegawai."}, {"a": 5.87, "b": 12.216, "x": "NIP, golongan, jabatan, dan rekening terisi otomatis."}, {"a": 12.216, "b": 16.038, "x": "Lalu pilih provinsi dan kota keberangkatan serta tujuan,"}, {"a": 16.038, "b": 18.959, "x": "dan tanggal berangkat serta kembali."}, {"a": 18.959, "b": 22.132, "x": "Lama perjalanan dihitung sendiri."}, {"a": 22.132, "b": 24.224, "x": "Terakhir pilih MAK."}, {"a": 24.224, "b": 27.292, "x": "Sisa anggarannya langsung terlihat."}], "rects": [{"s": "#fPeg", "x": 0.1133, "y": 0.1694, "w": 0.7734, "h": 0.0472}, {"s": "TXT:fieldset:^Rute", "x": 0.1055, "y": 0.5153, "w": 0.7891, "h": 0.2181}, {"s": "TXT:fieldset:^Anggaran", "x": 0.1055, "y": 0.75, "w": 0.7891, "h": 0.2069}], "coba": null, "t0": 255.048}, {"i": 12, "bab": 3, "img": "form-bawah", "judul": "Menyimpan data", "dur": 15.624, "audio": "s12.mp3", "ev": [{"t": 0.55, "k": 0, "c": false}, {"t": 7.289, "k": 1, "c": true}, {"t": 9.214, "k": 2, "c": false}], "subs": [{"a": 0.8, "b": 5.295, "x": "Biaya tidak diisi di sini, karena biaya diisi setelah pulang di menu"}, {"a": 5.295, "b": 7.539, "x": "Input realisasi."}, {"a": 7.539, "b": 9.464, "x": "Klik Simpan."}, {"a": 9.464, "b": 14.524, "x": "Tombol Riwayat perubahan menampilkan siapa mengubah apa dan kapan."}], "rects": [{"s": "#fSum", "x": 0.1055, "y": 0.7931, "w": 0.7891, "h": 0.075}, {"s": "button[onclick=\"saveForm()\"]", "x": 0.8367, "y": 0.8875, "w": 0.0579, "h": 0.0458}, {"s": "#fRiw", "x": 0.1645, "y": 0.8875, "w": 0.111, "h": 0.0458}], "coba": {"k": 1, "hint": "Klik Simpan"}, "t0": 283.44}, {"i": 13, "bab": 3, "img": "riwayat", "judul": "Riwayat perubahan", "dur": 8.64, "audio": "s13.mp3", "ev": [{"t": 0.55, "k": 0, "c": false}], "subs": [{"a": 0.8, "b": 3.985, "x": "Riwayat mencatat nilai lama dan nilai barunya,"}, {"a": 3.985, "b": 7.54, "x": "sehingga setiap perubahan bisa ditelusuri."}], "rects": [{"s": "#notifBox > *", "x": 0.3281, "y": 0.3043, "w": 0.3438, "h": 0.3914}], "coba": null, "t0": 299.064}, {"i": 14, "bab": 4, "img": "nd", "judul": "Nota Dinas", "dur": 22.776, "audio": "s14.mp3", "ev": [{"t": 5.127, "k": 0, "c": false}, {"t": 10.127, "k": 1, "c": false}, {"t": 13.901, "k": 3, "c": true}, {"t": 17.555, "k": 2, "c": false}], "subs": [{"a": 0.8, "b": 5.377, "x": "Menu Nota Dinas menyusun usulan penerbitan surat tugas."}, {"a": 5.377, "b": 10.377, "x": "Centang pelaksana, maksimal lima orang per nota dinas."}, {"a": 10.377, "b": 14.151, "x": "Kotak biru merangkum dokumen yang akan terbentuk."}, {"a": 14.151, "b": 17.805, "x": "Cetak dengan nomor kosong, mintakan tanda tangan,"}, {"a": 17.805, "b": 21.676, "x": "lalu isi nomor dan tanggal nota dinas di sini."}], "rects": [{"s": "#ndPick", "x": 0.1938, "y": 0.3292, "w": 0.7734, "h": 0.2222}, {"s": "#ndAlur", "x": 0.193, "y": 0.5667, "w": 0.775, "h": 0.0444}, {"s": "#ndNoBox", "x": 0.193, "y": 0.625, "w": 0.775, "h": 0.1653}, {"s": "button[onclick=\"printSection('nd')\"]", "x": 0.8762, "y": 0.1458, "w": 0.0917, "h": 0.0458}, {"s": "button[onclick=\"exportWord('nd')\"]", "x": 0.8111, "y": 0.1458, "w": 0.0589, "h": 0.0458}], "coba": {"k": 3, "hint": "Klik Cetak / PDF"}, "t0": 307.704}, {"i": 15, "bab": 4, "img": "nd-dok", "judul": "Pratinjau dokumen", "dur": 14.136, "audio": "s15.mp3", "ev": [{"t": 0.549, "k": 0, "c": false}], "subs": [{"a": 0.799, "b": 4.632, "x": "Pratinjau dokumen langsung tampil di bawah."}, {"a": 4.632, "b": 8.863, "x": "Setiap dokumen bisa dicetak, disimpan sebagai PDF,"}, {"a": 8.863, "b": 13.036, "x": "atau diunduh sebagai file Word yang masih bisa diedit."}], "rects": [{"s": "#ndPreview .page", "x": 0.2704, "y": 0.0139, "w": 0.6201, "h": 0.9861}], "coba": null, "t0": 330.48}, {"i": 16, "bab": 4, "img": "st", "judul": "Surat Tugas", "dur": 17.448, "audio": "s16.mp3", "ev": [{"t": 4.719, "k": 0, "c": false}, {"t": 10.272, "k": 1, "c": false}], "subs": [{"a": 0.8, "b": 4.969, "x": "Menu Surat Tugas membuat surat tugas otomatis."}, {"a": 4.969, "b": 10.522, "x": "Orang dengan tujuan dan tanggal yang sama digabung dalam satu surat tugas."}, {"a": 10.522, "b": 16.348, "x": "Setelah surat tugas ditandatangani, isi nomor dan tanggalnya di sini."}], "rects": [{"s": "#stMode", "x": 0.193, "y": 0.1708, "w": 0.3922, "h": 0.0472}, {"s": "#stNoBox", "x": 0.193, "y": 0.5931, "w": 0.775, "h": 0.2083}, {"s": "#stPick", "x": 0.1938, "y": 0.3556, "w": 0.7734, "h": 0.2222}], "coba": null, "t0": 344.616}, {"i": 17, "bab": 4, "img": "sppd", "judul": "SPPD", "dur": 11.64, "audio": "s17.mp3", "ev": [{"t": 6.642, "k": 0, "c": false}], "subs": [{"a": 0.8, "b": 4.31, "x": "Menu SPPD menyiapkan SPPD per orang,"}, {"a": 4.31, "b": 6.892, "x": "halaman depan dan belakang."}, {"a": 6.892, "b": 10.54, "x": "Isi nomor dan tanggal SPD per orang."}], "rects": [{"s": "#sdNoBox", "x": 0.193, "y": 0.6111, "w": 0.775, "h": 0.2792}, {"s": "#sdPick", "x": 0.1938, "y": 0.3736, "w": 0.7734, "h": 0.2222}], "coba": null, "t0": 362.064}, {"i": 18, "bab": 4, "img": "sppd-belakang", "judul": "Halaman belakang SPPD", "dur": 14.208, "audio": "s18.mp3", "ev": [{"t": 0.55, "k": 0, "c": false}], "subs": [{"a": 0.8, "b": 6.461, "x": "Di halaman belakang, tanggal, nama, dan NIP pejabat di kotak dua sampai"}, {"a": 6.461, "b": 11.617, "x": "empat sengaja dikosongkan, jadi di lokasi tujuan cukup minta tanda tangan dan"}, {"a": 11.617, "b": 13.108, "x": "stempel."}], "rects": [{"s": "#sdPreview .page", "x": 0.263, "y": 0.0142, "w": 0.6348, "h": 0.9858}], "coba": null, "t0": 373.704}, {"i": 19, "bab": 5, "img": "real", "judul": "Input realisasi", "dur": 17.016, "audio": "s19.mp3", "ev": [{"t": 4.851, "k": 1, "c": false}, {"t": 8.901, "k": 0, "c": false}], "subs": [{"a": 0.8, "b": 5.101, "x": "Setelah pulang, buka menu Input realisasi."}, {"a": 5.101, "b": 9.151, "x": "Setiap surat tugas tampil sebagai satu kartu."}, {"a": 9.151, "b": 12.613, "x": "Pilihan di kanan atas menampilkan yang belum selesai,"}, {"a": 12.613, "b": 15.916, "x": "semua, atau sudah selesai."}], "rects": [{"s": "#rlF", "x": 0.7809, "y": 0.1576, "w": 0.0984, "h": 0.0472}, {"s": ".rlk", "x": 0.1781, "y": 0.2625, "w": 0.8047, "h": 0.1069}, {"s": ".rlk:nth-of-type(2)", "x": 0.1781, "y": 0.3917, "w": 0.8047, "h": 0.1069}], "coba": null, "t0": 387.912}, {"i": 20, "bab": 5, "img": "real-kartu", "judul": "Kartu per Surat Tugas", "dur": 8.352, "audio": "s20.mp3", "ev": [{"t": 0.55, "k": 0, "c": false}], "subs": [{"a": 0.8, "b": 5.956, "x": "Klik kartu untuk membuka tabelnya, lalu klik nama untuk membuka rincian orang"}, {"a": 5.956, "b": 7.252, "x": "itu."}], "rects": [{"s": ".rlk table", "x": 0.193, "y": 0.3708, "w": 0.775, "h": 0.2194}, null], "coba": null, "t0": 404.928}, {"i": 21, "bab": 5, "img": "real-orang", "judul": "Rincian biaya", "dur": 22.728, "audio": "s21.mp3", "ev": [{"t": 1.644, "k": 0, "c": false}, {"t": 4.312, "k": 1, "c": false}, {"t": 5.766, "k": 2, "c": false}], "subs": [{"a": 0.8, "b": 4.562, "x": "Isi tiket, taksi daerah keberangkatan dan tujuan,"}, {"a": 4.562, "b": 9.115, "x": "sewa kendaraan, uang harian, dan penginapan."}, {"a": 9.115, "b": 14.019, "x": "Uang harian dan pagu hotel terisi otomatis dari SBM."}, {"a": 14.019, "b": 18.659, "x": "Taksi dan sewa yang melebihi SBM otomatis diturunkan ke batasnya,"}, {"a": 18.659, "b": 21.628, "x": "dan yang lain diberi peringatan merah."}], "rects": [{"s": "TXT:label,div:Taksi", "x": 0.2125, "y": 0.825, "w": 0.1676, "h": 0.0972}, {"s": "TXT:div,fieldset:Sewa kendaraan", "x": 0.5113, "y": 0.5139, "w": 0.4371, "h": 0.0222}, {"s": "TXT:div,fieldset:Penginapan", "x": 0.2023, "y": 0.4986, "w": 0.7562, "h": 0.5014}], "coba": null, "t0": 413.28}, {"i": 22, "bab": 5, "img": "bukti", "judul": "Unggah bukti", "dur": 24.312, "audio": "s22.mp3", "ev": [{"t": 0.55, "k": 0, "c": false}, {"t": 11.113, "k": 1, "c": false}, {"t": 15.344, "k": 2, "c": true}], "subs": [{"a": 0.8, "b": 5.403, "x": "Di bagian Bukti perjalanan, ada satu kolom untuk setiap bukti:"}, {"a": 5.403, "b": 11.363, "x": "tiket, boarding pass, setiap hotel, dan setiap sewa kendaraan."}, {"a": 11.363, "b": 15.594, "x": "Keterangan tiap kolom terisi otomatis dari isian."}, {"a": 15.594, "b": 19.981, "x": "Klik Unggah untuk melampirkan foto atau PDF."}, {"a": 19.981, "b": 23.212, "x": "Kuitansi taksi tidak perlu diunggah."}], "rects": [{"s": ".bkk", "x": 0.2125, "y": 0.2083, "w": 0.2401, "h": 0.1814}, {"s": ".bkk:nth-of-type(2)", "x": 0.4604, "y": 0.2083, "w": 0.2401, "h": 0.1814}, {"s": "TXT:button,label:Unggah", "x": 0.2234, "y": 0.4953, "w": 0.0749, "h": 0.0467}], "coba": {"k": 2, "hint": "Klik Unggah"}, "t0": 436.008}, {"i": 23, "bab": 5, "img": "real-selesai", "judul": "Tandai selesai", "dur": 16.152, "audio": "s23.mp3", "ev": [{"t": 0.55, "k": 1, "c": false}, {"t": 5.103, "k": 0, "c": true}], "subs": [{"a": 0.8, "b": 5.353, "x": "Tombol Isi hari dan tarif bawaan mengisi yang masih kosong."}, {"a": 5.353, "b": 10.389, "x": "Setelah semua sesuai bukti, klik Tandai realisasi selesai."}, {"a": 10.389, "b": 15.052, "x": "Isian dikunci, dan dokumen pembayaran bisa dicetak."}], "rects": [{"s": "TXT:button:Tandai realisasi selesai", "x": 0.8285, "y": 0.7772, "w": 0.1395, "h": 0.0472}, {"s": "TXT:button:Isi hari & tarif bawaan", "x": 0.7011, "y": 0.7779, "w": 0.1211, "h": 0.0458}], "coba": {"k": 0, "hint": "Klik Tandai realisasi selesai"}, "t0": 460.32}, {"i": 24, "bab": 6, "img": "kuitansi", "judul": "Kuitansi", "dur": 16.992, "audio": "s24.mp3", "ev": [{"t": 4.024, "k": 1, "c": false}, {"t": 9.214, "k": 0, "c": false}, {"t": 11.978, "k": 2, "c": false}], "subs": [{"a": 0.8, "b": 4.274, "x": "Menu Kuitansi menampilkan tiga halaman per orang:"}, {"a": 4.274, "b": 9.464, "x": "kuitansi, rincian biaya, dan daftar pengeluaran riil."}, {"a": 9.464, "b": 12.228, "x": "Centang orang yang ingin dicetak."}, {"a": 12.228, "b": 15.892, "x": "Bulan kuitansi bisa diatur per orang."}], "rects": [{"s": "#kPick", "x": 0.1938, "y": 0.3292, "w": 0.7734, "h": 0.2222}, {"s": "#kP1", "x": 0.1961, "y": 0.1576, "w": 0.0125, "h": 0.0222}, {"s": "#kNoBox", "x": 0.193, "y": 0.5667, "w": 0.775, "h": 0.2792}, {"s": "button[onclick=\"printSection('kuitansi')\"]", "x": 0.8045, "y": 0.1458, "w": 0.1634, "h": 0.0458}], "coba": null, "t0": 476.472}, {"i": 25, "bab": 6, "img": "kuitansi-dok", "judul": "Dokumen kuitansi", "dur": 7.176, "audio": "s25.mp3", "ev": [{"t": 0.55, "k": 0, "c": false}], "subs": [{"a": 0.8, "b": 6.076, "x": "Semua angka diambil dari realisasi, termasuk terbilangnya."}], "rects": [{"s": "#kPreview .page", "x": 0.263, "y": 0.0139, "w": 0.6348, "h": 0.9861}], "coba": null, "t0": 493.464}, {"i": 26, "bab": 6, "img": "nominatif", "judul": "Nominatif dan cetak paket", "dur": 20.016, "audio": "s26.mp3", "ev": [{"t": 5.826, "k": 0, "c": false}, {"t": 9.983, "k": 1, "c": false}, {"t": 14.238, "k": 2, "c": true}], "subs": [{"a": 0.8, "b": 6.076, "x": "Daftar nominatif terbentuk otomatis, dikelompokkan seperti surat tugas,"}, {"a": 6.076, "b": 10.233, "x": "dan dipecah bila lebih dari tiga puluh juta rupiah."}, {"a": 10.233, "b": 14.488, "x": "Di baris Cetak paket kegiatan, centang dokumen yang diperlukan,"}, {"a": 14.488, "b": 18.916, "x": "lalu klik Cetak paket untuk mencetak semuanya sekaligus."}], "rects": [{"s": "#nomRingkas", "x": 0.193, "y": 0.1694, "w": 0.6119, "h": 0.0417}, {"s": ".paketbar", "x": 0.193, "y": 0.225, "w": 0.775, "h": 0.1153}, {"s": "button[onclick=\"cetakPaket()\"]", "x": 0.8662, "y": 0.2819, "w": 0.0931, "h": 0.0458}], "coba": {"k": 2, "hint": "Klik Cetak paket"}, "t0": 500.64}, {"i": 27, "bab": 6, "img": "spby", "judul": "SPBY", "dur": 14.952, "audio": "s27.mp3", "ev": [{"t": 0.55, "k": 0, "c": false}], "subs": [{"a": 0.8, "b": 6.856, "x": "Menu SPBY menampilkan satu surat perintah bayar untuk setiap nominatif."}, {"a": 6.856, "b": 10.75, "x": "Nominalnya sama dengan jumlah nominatif."}, {"a": 10.75, "b": 13.852, "x": "Cukup isi nomor SPBY-nya."}], "rects": [{"s": "#spOtoBox", "x": 0.193, "y": 0.2056, "w": 0.775, "h": 0.1542}], "coba": null, "t0": 520.656}, {"i": 28, "bab": 6, "img": "sppdt", "judul": "SPPD tembak", "dur": 18.552, "audio": "s28.mp3", "ev": [{"t": 9.094, "k": 1, "c": false}, {"t": 10.981, "k": 0, "c": false}, {"t": 12.663, "k": 2, "c": false}], "subs": [{"a": 0.8, "b": 4.622, "x": "Menu SPPD tembak mencetak tanggal, nama,"}, {"a": 4.622, "b": 9.344, "x": "dan NIP pejabat ke lembar SPPD yang sudah distempel."}, {"a": 9.344, "b": 12.913, "x": "Isi tabel isian tembak, pilih mode cetaknya,"}, {"a": 12.913, "b": 17.452, "x": "dan atur geser kanan atau bawah bila hasil cetak meleset."}], "rects": [{"s": "#sdMode", "x": 0.424, "y": 0.1708, "w": 0.2984, "h": 0.0472}, {"s": "#sdIsi", "x": 0.193, "y": 0.7944, "w": 0.775, "h": 0.2056}, {"s": "TXT:label:Geser kanan", "x": 0.193, "y": 0.2319, "w": 0.0817, "h": 0.0694}], "coba": null, "t0": 535.608}, {"i": 29, "bab": 6, "img": "cek-cetak", "judul": "Cek sebelum cetak", "dur": 17.496, "audio": "s29.mp3", "ev": [{"t": 5.572, "k": 0, "c": false}], "subs": [{"a": 0.8, "b": 5.822, "x": "Setiap kali mencetak, aplikasi memeriksa data lebih dulu."}, {"a": 5.822, "b": 9.115, "x": "Bila ada yang kosong atau melebihi SBM,"}, {"a": 9.115, "b": 11.736, "x": "muncul daftar yang perlu dicek."}, {"a": 11.736, "b": 16.396, "x": "Pilih Batal untuk memperbaiki, atau Tetap lanjutkan."}], "rects": [{"s": "#notifBox > *", "x": 0.3281, "y": 0.2892, "w": 0.3438, "h": 0.4215}], "coba": null, "t0": 554.16}, {"i": 30, "bab": 7, "img": "rekap", "judul": "Rekap realisasi", "dur": 17.064, "audio": "s30.mp3", "ev": [{"t": 3.194, "k": 0, "c": false}, {"t": 8.553, "k": 1, "c": false}, {"t": 12.362, "k": 2, "c": false}], "subs": [{"a": 0.8, "b": 4.165, "x": "Menu Rekap realisasi menjumlahkan realisasi per MAK,"}, {"a": 4.165, "b": 8.803, "x": "per surat tugas, per orang, atau per provinsi."}, {"a": 8.803, "b": 12.612, "x": "Rekap per MAK menampilkan pagu dan sisanya."}, {"a": 12.612, "b": 15.964, "x": "Klik Ekspor Excel untuk mengunduhnya."}], "rects": [{"s": "#rkBy", "x": 0.5521, "y": 0.1708, "w": 0.1211, "h": 0.0472}, {"s": "#rkTab", "x": 0.193, "y": 0.2875, "w": 0.9203, "h": 0.3347}, {"s": "button[onclick=\"eksporRekap()\"]", "x": 0.8739, "y": 0.159, "w": 0.094, "h": 0.0458}], "coba": null, "t0": 571.656}, {"i": 31, "bab": 8, "img": "card-penutup", "judul": "Ringkasan", "dur": 22.896, "audio": "s31.mp3", "ev": [{"t": 4.911, "k": 0, "c": false}, {"t": 13.744, "k": 1, "c": false}], "subs": [{"a": 0.8, "b": 5.161, "x": "Itulah alur lengkap web SPJ Perjalanan Dinas."}, {"a": 5.161, "b": 8.851, "x": "Isi Daftar, buat nota dinas dan surat tugas,"}, {"a": 8.851, "b": 13.994, "x": "isi realisasi setelah pulang, lalu cetak dokumen pembayaran."}, {"a": 13.994, "b": 18.154, "x": "Panduan tertulis selalu tersedia di menu Panduan."}, {"a": 18.154, "b": 21.796, "x": "Terima kasih, dan selamat mencoba."}], "rects": [{"s": "k0", "x": 0.0625, "y": 0.39444444444444443, "w": 0.875, "h": 0.17916666666666667}, {"s": "k1", "x": 0.0625, "y": 0.6208333333333333, "w": 0.78125, "h": 0.10972222222222222}], "coba": null, "t0": 588.72}], "total": 611.616, "lead": 0.7};
+const REKAM=/[?&]rekam/.test(location.search),SEMAT=/[?&]sematkan/.test(location.search);
+if(SEMAT)document.body.classList.add('semat');
+if(REKAM)document.body.classList.add('rekam');
+const SC=TL.scenes,BAB=TL.bab,LEAD=TL.lead;
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+let si=0,t=0,playing=false,rate=1,lastNow=0,waiting=null,started=false;
+const audios={};function au(i){if(!audios[i]){const a=new Audio('audio/'+SC[i].audio);a.preload='auto';audios[i]=a;}return audios[i];}
+const skor=JSON.parse(localStorage.getItem('spjVidSkor')||'{}');
+/* ---------- kamera ---------- */
+function camFor(s,k){if(k<0||!s.rects[k])return{s:1,cx:960,cy:540};const r=s.rects[k];const card=s.img.startsWith('card');
+  let z=clamp(Math.min(0.55/r.w,0.5/r.h),1,card?1:1.65);if(r.w>0.7&&r.h>0.7)z=1;
+  return{s:z,cx:(r.x+r.w/2)*1920,cy:(r.y+r.h/2)*1080};}
+function fix(c){const tx=clamp(960-c.s*c.cx,1920-1920*c.s,0),ty=clamp(540-c.s*c.cy,1080-1080*c.s,0);return{s:c.s,tx,ty};}
+function lerpCam(a,b,u){const s=Math.exp(Math.log(a.s)+(Math.log(b.s)-Math.log(a.s))*u);return{s,tx:a.tx+(b.tx-a.tx)*u,ty:a.ty+(b.ty-a.ty)*u};}
+const MOVE=0.9;
+function camAt(s,tt){const E=s.ev;let c=fix({s:1,cx:960,cy:540});let st=c;
+  for(let i=0;i<E.length;i++){const e=E[i];if(e.t>tt)break;const target=fix(camFor(s,e.k));const u=clamp((tt-e.t)/MOVE,0,1);
+    const from=c;c=u>=1?target:lerpCam(from,target,ease(u));if(u<1)return c;}
+  return c;}
+function curAt(s,tt){/* posisi kursor dalam koordinat gambar */const E=s.ev.filter(e=>e.k>=0&&s.rects[e.k]);if(!E.length||s.img.startsWith('card'))return null;
+  const P=e=>{const r=s.rects[e.k];return{x:(r.x+r.w*0.5)*1920,y:(r.y+r.h*0.55)*1080};};
+  let pos={x:1500,y:900},vis=0;
+  for(let i=0;i<E.length;i++){const e=E[i];if(e.t>tt)break;const u=clamp((tt-e.t)/MOVE,0,1),to=P(e);vis=1;pos=u>=1?to:{x:pos.x+(to.x-pos.x)*ease(u),y:pos.y+(to.y-pos.y)*ease(u)};if(u<1)break;}
+  if(!vis){const e0=E[0];const u=clamp((tt-(e0.t-0.5))/0.5,0,1);return u>0?{x:pos.x,y:pos.y,o:u}:null;}
+  return{...pos,o:1};}
+/* ---------- render deterministik ---------- */
+let curImg='';
+function render(i,tt){const s=SC[i];si=i;t=tt;
+  if(curImg!==s.img){curImg=s.img;$('img').src='img/'+s.img+'.jpg';}
+  const c=camAt(s,tt);$('cam').style.transform=`translate(${c.tx.toFixed(1)}px,${c.ty.toFixed(1)}px) scale(${c.s.toFixed(4)})`;
+  let key=[i,c.s.toFixed(3),c.tx.toFixed(0),c.ty.toFixed(0)];
+  /* sorotan */
+  let ae=null;for(const e of s.ev){if(e.t<=tt)ae=e;}
+  const hl=$('hl');
+  if(ae&&ae.k>=0&&s.rects[ae.k]){const r=s.rects[ae.k],pad=8/c.s;const o=clamp((tt-ae.t-MOVE*0.7)/0.35,0,1);
+    hl.style.cssText=`display:block;left:${r.x*1920-pad}px;top:${r.y*1080-pad}px;width:${r.w*1920+2*pad}px;height:${r.h*1080+2*pad}px;border-width:${(5/c.s).toFixed(2)}px;opacity:${o.toFixed(2)};box-shadow:0 0 0 9999px rgba(0,20,25,${(0.38*o).toFixed(2)})`;
+    hl.className=REKAM?'':'pulse';key.push('h'+ae.k+o.toFixed(2));}
+  else hl.style.display='none';
+  /* kursor + klik */
+  const cu=curAt(s,tt),cur=$('cur'),rip=$('rip');
+  if(cu){const X=c.tx+cu.x*c.s,Y=c.ty+cu.y*c.s;cur.style.display='block';cur.style.opacity=cu.o;cur.style.transform=`translate(${(X-8).toFixed(1)}px,${(Y-6).toFixed(1)}px)`;key.push('c'+X.toFixed(0)+','+Y.toFixed(0)+cu.o.toFixed(2));
+    let ce=null;for(const e of s.ev){if(e.c&&tt>=e.t+MOVE&&tt<e.t+MOVE+0.7)ce=e;}
+    if(ce){const u=(tt-ce.t-MOVE)/0.7,R=20+70*u;rip.style.cssText=`display:block;left:${X-R}px;top:${Y-R}px;width:${2*R}px;height:${2*R}px;opacity:${(1-u).toFixed(2)}`;key.push('r'+u.toFixed(2));}else rip.style.display='none';}
+  else{cur.style.display='none';rip.style.display='none';}
+  /* teks */
+  const sub=s.subs.find(x=>tt>=x.a-0.05&&tt<x.b+0.25),sp=$('subs');
+  if(sub&&$('cc').checked){sp.style.display='';sp.firstChild.textContent=sub.x;key.push('s'+sub.a);}else sp.style.display='none';
+  /* judul bab */
+  const b=BAB[s.bab],lt=$('lt');
+  if(b.first===i&&tt<3.6){const o=Math.min(clamp((tt-0.15)/0.35,0,1),clamp((3.6-tt)/0.4,0,1));lt.style.display='';lt.style.opacity=o.toFixed(2);lt.style.transform=`translateX(${((1-o)*-40).toFixed(0)}px)`;
+    lt.querySelector('small').textContent='Bab '+(s.bab+1);lt.querySelector('b').textContent=b.judul;key.push('l'+o.toFixed(2));}else lt.style.display='none';
+  $('lbl').textContent=s.judul;$('lbl').style.display=s.img.startsWith('card')?'none':'';
+  return key.join('|');}
+window.render=render;
+window.renderGlobal=function(T){let i=0;while(i<SC.length-1&&T>=SC[i].t0+SC[i].dur)i++;return render(i,Math.min(T-SC[i].t0,SC[i].dur));};
+window.siapRekam=async function(){await Promise.all(SC.map(s=>new Promise(r=>{const im=new Image();im.onload=r;im.onerror=r;im.src='img/'+s.img+'.jpg';})));return SC.length;};
+/* ---------- ukuran panggung ---------- */
+function pas(){const W=$('wrap').clientWidth,H=$('wrap').clientHeight||W*9/16,k=Math.min(W/1920,H/1080);$('stage').style.transform=`translate(${((W-1920*k)/2).toFixed(1)}px,${((H-1080*k)/2).toFixed(1)}px) scale(${k})`;window.__k=k;window.__ox=(W-1920*k)/2;window.__oy=(H-1080*k)/2;}
+window.addEventListener('resize',pas);
+/* ---------- pemutar ---------- */
+function R(){render(si,t);ui();}
+function stopAudio(){Object.values(audios).forEach(a=>{a.pause();});}
+function goScene(i,tt=0){stopAudio();waiting=null;hideInteraksi();si=clamp(i,0,SC.length-1);t=tt;if(SC[si+1])au(si+1);syncAudio(true);R();}
+function syncAudio(force){const s=SC[si],a=au(si),at=t-LEAD;a.playbackRate=rate;
+  if(!playing||at<0||at>=a.duration-0.05){if(!a.paused)a.pause();if(at<0&&force)a.currentTime=0;return;}
+  if(force||Math.abs(a.currentTime-at)>0.3)a.currentTime=Math.max(0,at);if(a.paused)a.play().catch(()=>{});}
+function setRate(r){rate=r;Object.values(audios).forEach(a=>a.playbackRate=r);}
+function toggle(){if(!started){mulai();return;}if(waiting)return;playing=!playing;lastNow=performance.now();syncAudio(true);ui();}
+function mulai(){started=true;$('start').style.display='none';playing=true;lastNow=performance.now();syncAudio(true);ui();}
+function geser(d){const was=playing;goScene(si+d,0);playing=was;syncAudio(true);ui();}
+function loop(now){if(playing&&!waiting){const dt=(now-lastNow)/1000;lastNow=now;const a=au(si);
+    if(!a.paused&&t>=LEAD&&!a.ended)t=LEAD+a.currentTime;else t+=dt*rate;
+    if(t>=LEAD&&a.paused&&t-LEAD<(a.duration||99)-0.1)syncAudio(true);
+    const s=SC[si];if(t>=s.dur-1.2)tandaiTonton(si);
+    if(s.coba&&$('lat').checked&&!s._done&&t>=s.dur-0.9){t=s.dur-0.9;tunggKlik();}
+    else if(t>=s.dur){akhirAdegan();}
+    R();}else lastNow=now;
+  requestAnimationFrame(loop);}
+function akhirAdegan(){const s=SC[si],b=BAB[s.bab];tandaiTonton(si);const last=(si===SC.length-1)||SC[si+1].bab!==s.bab;
+  if(last&&b.kuis&&$('kuis').checked&&!b._done){t=s.dur;tampilKuis(s.bab);return;}
+  if(si===SC.length-1){playing=false;t=s.dur;tampilSelesai();return;}
+  goScene(si+1,0);}
+/* ---------- catat yang sudah ditonton (dikirim ke aplikasi SPJ bila video dibuka dari sana) ---------- */
+const DITONTON=new Set();let lapor=-1;
+function tandaiTonton(i){DITONTON.add(i);const p=Math.round(100*[...DITONTON].reduce((a,j)=>a+SC[j].dur,0)/TL.total);
+  if(p!==lapor){lapor=p;try{parent!==window&&parent.postMessage({spjVideo:1,persen:p,selesai:p>=90},'*');}catch(e){}}}
+/* ---------- latihan klik ---------- */
+function rectLayar(s,k){const c=camAt(s,t),r=s.rects[k],sc=window.__k||1,ox=window.__ox||0,oy=window.__oy||0;return{x:ox+(c.tx+r.x*1920*c.s)*sc,y:oy+(c.ty+r.y*1080*c.s)*sc,w:r.w*1920*c.s*sc,h:r.h*1080*c.s*sc};}
+function tunggKlik(){if(waiting)return;const s=SC[si];R();waiting='klik';stopAudio();const q=rectLayar(s,s.coba.k),h=$('hot'),tp=$('tip');
+  h.style.cssText=`display:block;left:${q.x-6}px;top:${q.y-6}px;width:${q.w+12}px;height:${q.h+12}px`;
+  tp.innerHTML=`<b>Coba sendiri:</b> ${s.coba.hint}.<div class="row"><button class="btn sec" onclick="lewatiKlik()">Lewati</button></div>`;
+  const W=$('wrap').clientWidth,H=$('wrap').clientHeight;tp.style.display='block';const tw=tp.offsetWidth,th=tp.offsetHeight;
+  let x=clamp(q.x+q.w/2-tw/2,8,W-tw-8),y=q.y+q.h+16;if(y+th>H-8)y=q.y-th-16;if(y<8)y=8;tp.style.left=x+'px';tp.style.top=y+'px';ui();}
+function hideInteraksi(){$('hot').style.display='none';$('tip').style.display='none';$('ov').classList.remove('show');}
+$('hot').onclick=e=>{e.stopPropagation();const s=SC[si];s._done=true;$('tip').innerHTML='<b>Tepat!</b> Lanjut…';setTimeout(()=>{hideInteraksi();waiting=null;lastNow=performance.now();},650);};
+$('wrap').addEventListener('click',e=>{if(waiting==='klik'&&!e.target.closest('#tip')&&!e.target.closest('#hot')){const tp=$('tip');tp.classList.remove('shake');void tp.offsetWidth;tp.classList.add('shake');
+  tp.innerHTML=`<b>Belum tepat.</b> Cari kotak bergaris yang berkedip: ${SC[si].coba.hint.toLowerCase()}.<div class="row"><button class="btn sec" onclick="lewatiKlik()">Lewati</button></div>`;}});
+function lewatiKlik(){SC[si]._done=true;hideInteraksi();waiting=null;lastNow=performance.now();}
+/* ---------- kuis ---------- */
+function tampilKuis(bi){const b=BAB[bi],k=b.kuis;waiting='kuis';stopAudio();
+  $('panel').innerHTML=`<div class="k">Kuis bab ${bi+1} · ${b.judul}</div><h3>${k.q}</h3>${k.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}<p id="kfb" style="display:none"></p><div class="row" id="krow" style="display:none"><button class="btn" onclick="lanjutKuis(${bi})">Lanjut ▸</button></div>`;
+  $('ov').classList.add('show');
+  $('panel').querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{if($('krow').style.display!=='none')return;const j=+btn.dataset.j,ok=j===k.a;
+    btn.classList.add(ok?'benar':'salah');$('panel').querySelector(`.opt[data-j="${k.a}"]`).classList.add('benar');
+    $('kfb').style.display='';$('kfb').innerHTML=(ok?'<b style="color:#15803d">Benar.</b> ':'<b style="color:#dc2626">Kurang tepat.</b> ')+k.p;$('krow').style.display='';
+    if(skor[bi]===undefined){skor[bi]=ok?1:0;localStorage.setItem('spjVidSkor',JSON.stringify(skor));}ui();});ui();}
+function lanjutKuis(bi){BAB[bi]._done=true;hideInteraksi();waiting=null;lastNow=performance.now();if(si<SC.length-1)goScene(si+1,0);else tampilSelesai();}
+function tampilSelesai(){const n=BAB.filter(b=>b.kuis).length,ok=Object.values(skor).reduce((a,b)=>a+b,0);waiting='selesai';
+  $('panel').innerHTML=`<div class="k">Selesai</div><h3>Terima kasih sudah menonton</h3><p>Kuis yang dijawab benar pada percobaan pertama: <b>${ok} dari ${n}</b>. Panduan tertulis lengkap ada di menu <b>📘 Panduan</b> di dalam aplikasi.</p><div class="row"><button class="btn" onclick="ulang()">Tonton lagi dari awal</button><button class="btn sec" onclick="resetSkor()">Ulangi kuis</button></div>`;$('ov').classList.add('show');ui();}
+function ulang(){hideInteraksi();waiting=null;SC.forEach(s=>s._done=false);BAB.forEach(b=>b._done=false);goScene(0,0);playing=true;lastNow=performance.now();syncAudio(true);ui();}
+function resetSkor(){Object.keys(skor).forEach(k=>delete skor[k]);localStorage.removeItem('spjVidSkor');ulang();}
+/* ---------- tampilan ---------- */
+function fmt(x){x=Math.max(0,Math.floor(x));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0');}
+let lastSi=-1;
+function ui(){const T=SC[si].t0+t;$('tm').textContent=fmt(T)+' / '+fmt(TL.total);const p=100*T/TL.total;$('fi').style.width=p+'%';$('kn').style.left=p+'%';
+  $('bPlay').textContent=playing&&!waiting?'❚❚ Jeda':'▶ Putar';
+  const n=BAB.filter(b=>b.kuis).length,ok=Object.values(skor).reduce((a,b)=>a+b,0),dj=Object.keys(skor).length;$('score').textContent=`Kuis: ${ok} benar dari ${dj} dijawab (${n} bab)`;
+  if(lastSi!==si){lastSi=si;document.querySelectorAll('.bab').forEach((el,bi)=>el.classList.toggle('on',bi===SC[si].bab));
+    document.querySelectorAll('.bab li').forEach(li=>{const j=+li.dataset.i;li.classList.toggle('cur',j===si);li.classList.toggle('done',j<si);});
+    const s=SC[si];$('trans').innerHTML=`<b>${BAB[s.bab].judul} · ${s.judul}</b><br>`+s.subs.map(x=>x.x).join(' ');}
+  document.querySelectorAll('.bab').forEach((el,bi)=>{el.querySelector('.ok').textContent=skor[bi]===1?'✓ kuis':skor[bi]===0?'kuis ✗':'';});}
+function toc(){$('toc').innerHTML=BAB.map((b,bi)=>`<div class="bab"><button onclick="lompat(${b.first})"><span class="no">${bi+1}</span>${b.judul}<span class="ok"></span></button><ul>${SC.filter(s=>s.bab===bi).map(s=>`<li data-i="${s.i}" onclick="lompat(${s.i})">${s.judul}</li>`).join('')}</ul></div>`).join('');}
+function lompat(i){if(!started){started=true;$('start').style.display='none';}goScene(i,0);playing=true;lastNow=performance.now();syncAudio(true);ui();}
+const bar=$('bar');
+function posBar(e){const r=bar.getBoundingClientRect();const T=clamp((e.clientX-r.left)/r.width,0,1)*TL.total;let i=0;while(i<SC.length-1&&T>=SC[i].t0+SC[i].dur)i++;return{i,tt:T-SC[i].t0,T};}
+bar.onclick=e=>{const q=posBar(e);if(!started){started=true;$('start').style.display='none';playing=true;}goScene(q.i,q.tt);lastNow=performance.now();syncAudio(true);ui();};
+bar.onmousemove=e=>{const q=posBar(e),tt=$('tt');tt.textContent=fmt(q.T)+' · '+SC[q.i].judul;tt.style.left=(100*q.T/TL.total)+'%';};
+BAB.forEach(b=>{const d=document.createElement('div');d.className='tick';d.style.left=(100*SC[b.first].t0/TL.total)+'%';bar.appendChild(d);});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.code==='Space'){e.preventDefault();toggle();}else if(e.code==='ArrowRight')geser(1);else if(e.code==='ArrowLeft')geser(-1);});
+function layarPenuh(){const w=$('wrap');(document.fullscreenElement?document.exitFullscreen():(w.requestFullscreen||w.webkitRequestFullscreen).call(w));}
+document.addEventListener('fullscreenchange',()=>setTimeout(pas,60));
+$('wrap').addEventListener('fullscreenchange',()=>setTimeout(pas,60));
+toc();pas();render(0,0.01);ui();
+if(!REKAM)requestAnimationFrame(loop);
+</script>
+</body>
+</html>
